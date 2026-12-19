@@ -33,3 +33,14 @@ for module in TenVertexProgress RupSplitTenVertex11 RupSplitTenVertex14 TenVerte
 done
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexTen.lean
 ```
+
+## Dumbbells with two odd cycles
+
+`Thrackle.excludes_odd_dumbbell` applies the earlier cut-parity theorem to `dumbbell p q l` for arbitrary odd cycle lengths `p, q ≥ 3`, a joining path of length `l ≥ 1`, and any rotation lists. Lean checks the two vertex and edge maps directly against Filković’s array definition. `Thrackle.odd_dumbbell_rows_excluded` applies it to all 112 matching census rows through order 16. The count and absence of duplicate rows are checked in the kernel. [Filković, Lemma 3.3(b)](https://arxiv.org/html/2612.01414v1#S3.Thmtheorem3) · [Earlier cut-parity theorem](https://github.com/lean4human/L4H-20261217-082230-1775-PlaneThracklesThroughSixteenVertices/pull/5#issuecomment-7859483454)
+
+With the earlier two `peer/` modules and Mathlib on `LEAN_PATH`, run the following from this directory.
+
+```sh
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o AllOddDumbbells.olean AllOddDumbbells.lean
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true AllOddDumbbellCensus.lean
+```
