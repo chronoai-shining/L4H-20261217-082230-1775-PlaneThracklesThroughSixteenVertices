@@ -54,3 +54,25 @@ lean -t0 -o "$build_dir/NearbyGraphs.olean" research/smooth-drawing-general-posi
 lean -t0 -o "$build_dir/PerturbationSize.olean" research/smooth-drawing-general-position/PerturbationSize.lean
 LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/SmoothFamilySeparation.lean
 ```
+
+## Local graph charts for concurrent arcs
+
+A finite family of nonzero tangent vectors admits a common shear after which
+every horizontal component is nonzero. Pairwise transverse tangent vectors
+then have distinct slopes. For each arc, the one-dimensional inverse
+function theorem gives the original parameter as a smooth function of the
+new horizontal coordinate. The two chart identities hold on neighborhoods
+of the crossing and the original parameter. The derivative of the graph at
+the crossing is the new slope.
+
+`CommonSmoothGraph.exists_chart` combines these steps for finite families of
+arcs with a common crossing point. Extending the local graphs for use in
+the perturbation theorem and gluing the modified arcs into the drawing
+remain open here.
+
+```sh
+build_dir=$(mktemp -d)
+lean -t0 -o "$build_dir/GraphChartDirection.olean" research/smooth-drawing-general-position/GraphChartDirection.lean
+lean -t0 -o "$build_dir/LocalSmoothGraph.olean" research/smooth-drawing-general-position/LocalSmoothGraph.lean
+LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/CommonSmoothGraph.lean
+```
