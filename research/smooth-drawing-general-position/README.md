@@ -272,3 +272,7 @@ Build `Target.olean` and `SmoothCrossingData.olean` as above, using an isolated 
 lean --trust=0 -DwarningAsError=true -o "$build_dir/OutgoingTangents.olean" OutgoingTangents.lean
 lean --trust=0 -DwarningAsError=true ShortChords.lean
 ```
+
+`AnchoredRotation.precedes_iff_relativeAngle_lt` expresses the counterclockwise order from a chosen anchor using three determinant signs. It uses the two half-planes determined by the anchor and compares the pair's determinant within a half-plane. `AnchoredRotation.uniform_chord_comparisons` proves that a common positive parameter bound preserves every comparison from every incident anchor when tangent vectors are replaced by short chords.
+
+With the same environment, compile `ShortChords.lean` to `$build_dir/ShortChords.olean` and then run `lean --trust=0 -DwarningAsError=true AnchoredRotation.lean`.
