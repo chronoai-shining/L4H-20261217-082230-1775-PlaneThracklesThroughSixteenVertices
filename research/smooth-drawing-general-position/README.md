@@ -31,3 +31,11 @@ For a line of slope a, add δa² times a smooth cutoff that is one on an inner i
 ```sh
 lean -t0 research/smooth-drawing-general-position/SeparatedLines.lean
 ```
+
+## Quantitative perturbation of local smooth graphs
+
+For a finite family of smooth graph functions through the same point, `NearbyGraphs.common_slope_window` supplies a common interval on which each derivative is close to its value at the common point. `graph_remainder` derives the corresponding estimate on the functions. Under the stated slope separation and size bounds on the shift, `shifted_crosses_once` gives one intersection per pair and `shifted_no_triple` excludes common intersections of three. These statements work in a local graph chart. Gluing the perturbed portions into a complete drawing remains a separate step.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/NearbyGraphs.lean
+```
