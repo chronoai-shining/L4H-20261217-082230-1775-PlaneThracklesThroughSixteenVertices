@@ -140,3 +140,23 @@ done < case9-source.files
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexFourteen.olean TenVertexFourteen.lean
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexFifteen.lean
 ```
+
+## Second rotation of the one-, two-, and eight-edge theta
+
+`Thrackle.ten_vertex_case_15` excludes `theta_1_2_8_rot1` from the crossing order, cut parity and triangle conditions. `Thrackle.ten_vertex_entry_15` verifies its exact census identity. The combined theorem `Thrackle.ten_vertex_sixteen_entries` covers indices 0 through 15, or 16 of the 28 ten-vertex entries. [Pinned census](https://github.com/trivial-si/ctc/blob/80fed7267f0df626ac98b610164c63117e195310/lean/formula/ThrackleFormula/Graphs.lean)
+
+The archive `case15-source.tar.xz` has 1,404 Lean files and SHA-256 `fe9ea61704b8379fb7e21fc7cb2d1e87025d0c14e6165f18d17ae426201dbd51`. Keep the earlier case modules and dependencies on `LEAN_PATH`.
+
+```sh
+mkdir -p case15
+tar -xJf case15-source.tar.xz -C case15
+(cd case15 && shasum -a 256 -c ../case15-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case15:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case15/$name"
+  module=${source%.lean}
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$source" || exit
+done < case15-source.files
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexFifteen.olean TenVertexFifteen.lean
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexSixteen.lean
+```
