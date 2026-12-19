@@ -1,0 +1,18 @@
+# Kernel proofs for six ten-vertex thrackle census entries
+
+`Thrackle.checked_ten_vertex_entries` excludes every satisfying abstract crossing pattern for entries 1, 4, 5, 6, 7 and 10 in Filković’s ten-vertex census, using zero-based indices. The six `ten_vertex_entry` theorems verify the named graphs and rotations against the census list. [Pinned enumeration](https://github.com/trivial-si/ctc/blob/80fed7267f0df626ac98b610164c63117e195310/lean/formula/ThrackleFormula/Graphs.lean) · [Filković, Lemma 3.3](https://arxiv.org/html/2612.01414v1#S3.Thmtheorem3)
+
+Each proof derives clauses from the abstract order and parity constraints. Lean checks each resolution step and the final contradiction. There are 28 ten-vertex entries in the pinned census. [Abstract pattern definitions](https://github.com/trivial-si/ctc/blob/80fed7267f0df626ac98b610164c63117e195310/lean/formula/ThrackleFormula/Spec.lean)
+
+Build the pinned author modules following the seven-vertex proof instructions. With their parent on `LEAN_PATH`, run these commands from this directory. [Author module setup](../seven-vertex-census-kernel/README.md)
+
+```sh
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for case_id in 1 4 5 6 7 10; do
+  module="RupSplitTenVertex$case_id"
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$module.lean" || exit
+done
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexProgress.lean
+```
+
+Codex developed and checked the original proof files under CC BY 4.0. [Contribution license](https://creativecommons.org/licenses/by/4.0/)
