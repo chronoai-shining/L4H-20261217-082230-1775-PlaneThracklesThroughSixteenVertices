@@ -29,7 +29,7 @@ structure Result (p q s r : ℝ) (near : Set (ℝ × ℝ)) (x y g : ℝ → ℝ)
     let a := deriv g (horizontal p q s (data.new t))
     d ≠ 0 ∧ deriv data.new t = (d-s*(a*d),a*d)
 
-theorem exists_patch {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
+theorem exists_patch_in_chart {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
     {x y f g : ℝ → ℝ}
     (hx : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) x)
     (hy : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) y)
@@ -48,7 +48,7 @@ theorem exists_patch {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
     (hKeep : ∀ z, r / 2 ≤ |z| → g z = f z)
     (hNear : MapsTo (liftGraph p q s g) (Ioo (-r) r) near)
     (hFar : MapsTo (fun t => (x t,y t)) (Icc 0 1 \ Icc l u) nearᶜ) :
-    Nonempty (Result p q s r near x y g) := by
+    ∃ patch : Result p q s r near x y g, patch.data.chart = Icc l u := by
   obtain ⟨L,U,hL,hU,hXL,hXU,hStrip,hParam⟩ := hLocal
   have hSubset : Icc L U ⊆ Icc l u :=
     fun t ht => ⟨hL.1.le.trans ht.1,ht.2.trans hU.2.le⟩
@@ -81,7 +81,7 @@ theorem exists_patch {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
         fun ht => (hStrip t ht.1).2 ht.2⟩
       same := hSame, preserve := hPres, near_patch := hImage, far_chart := hFar
       graph_eq := hLift, coordinate_inj := hChart.mono hSub, parameter_exists := hParam }
-  refine ⟨P,rfl,rfl,rfl,hSmooth,?_,?_,hGerm,?_⟩
+  refine ⟨⟨P,rfl,rfl,rfl,hSmooth,?_,?_,hGerm,?_⟩,rfl⟩
   · exact LocalArcIsolation.injective_after_patch (coordinate := horizontal p q s) hSub hInj hChart
       (fun t _ => hPres t) hSame hImage hFar
   · intro t ht
@@ -102,6 +102,30 @@ theorem exists_patch {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
     rw [hLocalEq.deriv_eq]
     have hDeriv := (PatchedTangents.hasDerivAt_graph_lift (p := p) (q := q) (s := s) hDX hDG).deriv
     simpa [P,X,liftGraph,Function.comp_def,hPres t] using hDeriv
+
+theorem exists_patch {p q s r l a u : ℝ} {near : Set (ℝ × ℝ)}
+    {x y f g : ℝ → ℝ}
+    (hx : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) x)
+    (hy : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) y)
+    (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g)
+    (hInj : InjOn (fun t => (x t,y t)) (Icc 0 1))
+    (hReg : ∀ t ∈ Icc (0 : ℝ) 1, deriv (fun v => (x v,y v)) t ≠ 0)
+    (hDom : Icc l u ⊆ Icc (0 : ℝ) 1)
+    (hr : 0 < r)
+    (hLocal : ∃ L U, L ∈ Ioo l a ∧ U ∈ Ioo a u ∧
+      |horizontal p q s (x L,y L)| = r ∧ |horizontal p q s (x U,y U)| = r ∧
+      (∀ t ∈ Icc l u, t ∈ Ioo L U ↔ horizontal p q s (x t,y t) ∈ Ioo (-r) r) ∧
+      (∀ z ∈ Ioo (-r) r, ∃ t ∈ Ioo L U, horizontal p q s (x t,y t) = z))
+    (hChart : InjOn (fun t => horizontal p q s (x t,y t)) (Icc l u))
+    (hRegX : ∀ t ∈ Icc l u, deriv (fun v => horizontal p q s (x v,y v)) t ≠ 0)
+    (hGraph : ∀ t ∈ Icc l u, f (horizontal p q s (x t,y t)) = y t-q)
+    (hKeep : ∀ z, r / 2 ≤ |z| → g z = f z)
+    (hNear : MapsTo (liftGraph p q s g) (Ioo (-r) r) near)
+    (hFar : MapsTo (fun t => (x t,y t)) (Icc 0 1 \ Icc l u) nearᶜ) :
+    Nonempty (Result p q s r near x y g) := by
+  obtain ⟨patch,_⟩ := exists_patch_in_chart hx hy hg hInj hReg hDom hr
+    hLocal hChart hRegX hGraph hKeep hNear hFar
+  exact ⟨patch⟩
 
 end ArcPatchConstruction
 

@@ -191,3 +191,29 @@ done
 lean -t0 "$src/CommonPatchIntervals.lean"
 lean -t0 "$src/PatchedFamilyCrossings.lean"
 ```
+
+## Separating one cluster of concurrent arcs
+
+`ConcurrentCluster.resolve` constructs the chart, windows, isolating
+ball and patches together. It starts from a finite family of injected
+regular smooth arcs that meet at one common interior point with
+pairwise transverse tangents and have no further pairwise intersections.
+A prescribed compact excluded set must miss the common point. The
+theorem resolves the cluster into separate transverse crossings and
+keeps the old and new patch images in a ball disjoint from the excluded
+set.
+
+This is a statement about the selected family. Applying it to the
+incident arcs in a frozen drawing requires identifying the compact
+excluded images of the other arcs and checking the preserved
+crossings between the two groups.
+
+```sh
+build_dir=$(mktemp -d)
+export LEAN_PATH="$build_dir:$LEAN_PATH"
+src=research/smooth-drawing-general-position
+for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDirection SmoothGraphExtension SmoothChartPerturbation SmoothArcPatch LocalPatchInterval PatchedPairCrossing LocalArcIsolation PatchedTangents ArcPatchConstruction CommonPatchIntervals PatchedFamilyCrossings FiniteArcIsolation; do
+  lean -t0 -o "$build_dir/$module.olean" "$src/$module.lean" || exit
+done
+lean -t0 "$src/ConcurrentCluster.lean"
+```

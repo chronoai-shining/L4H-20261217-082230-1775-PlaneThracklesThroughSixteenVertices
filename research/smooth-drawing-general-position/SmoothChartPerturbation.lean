@@ -8,7 +8,7 @@ open scoped Topology
 namespace SmoothChartPerturbation
 
 /-- A common shear gives graphs of all concurrent arcs, with distinct slopes. -/
-private theorem exists_global_chart {I : Type*} [Fintype I] (x y : I → ℝ → ℝ)
+theorem exists_global_chart {I : Type*} [Fintype I] (x y : I → ℝ → ℝ)
     (a dx dy : I → ℝ) {p q : ℝ}
     (hx : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (x i))
     (hy : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (y i))
@@ -21,6 +21,7 @@ private theorem exists_global_chart {I : Type*} [Fintype I] (x y : I → ℝ →
       (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i) ∧
         ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (u i) 0 ∧
         g i 0 = 0 ∧ u i 0 = a i) ∧
+      (∀ i, deriv (fun t => x i t - p + s * (y i t - q)) (a i) ≠ 0) ∧
       Function.Injective (fun i => deriv (g i) 0) ∧
       (∀ i, ∀ᶠ t in 𝓝 (a i),
         let z := x i t - p + s * (y i t - q)
@@ -53,7 +54,10 @@ private theorem exists_global_chart {I : Type*} [Fintype I] (x y : I → ℝ →
     rw [hX i] at hu hu₀ hg₀ hd hR
     exact ⟨g, u, hg, hu, hg₀.trans (hY i), hu₀, hd, hL, hR⟩
   choose g u hg hu hg₀ hu₀ hd hL hR using hChart
-  refine ⟨s, g, u, fun i => ⟨hg i, hu i, hg₀ i, hu₀ i⟩, ?_, hL, hR⟩
+  have hReg (i : I) : deriv (X i) (a i) ≠ 0 := by
+    rw [(hxD i).deriv]
+    exact hs i
+  refine ⟨s, g, u, fun i => ⟨hg i, hu i, hg₀ i, hu₀ i⟩, hReg, ?_, hL, hR⟩
   intro i j he
   by_contra hij
   have hSlopes := GraphChartDirection.distinct_slopes (t := s) (hs i) (hs j) (ht i j hij)
@@ -91,7 +95,7 @@ theorem exists_separated_chart_near {I : Type*} [Fintype I] (x y : I → ℝ →
       (∀ i j, i ≠ j → ∀ z ∈ Ioo (-R) R, deriv (g i) z ≠ deriv (g j) z) ∧
       ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ z ∈ Icc (-R) R,
         ¬ (g i z = g j z ∧ g i z = g k z) := by
-  obtain ⟨s,f,u,hF,hSlopes,hLeft,hRight⟩ := exists_global_chart x y a dx dy hx hy hdx hdy hp hq hn ht
+  obtain ⟨s,f,u,hF,_,hSlopes,hLeft,hRight⟩ := exists_global_chart x y a dx dy hx hy hdx hdy hp hq hn ht
   obtain ⟨limit,hLimit,hCommon⟩ := Metric.eventually_nhds_iff_ball.mp (eventually_all.mpr hRight)
   let cap := min limit (ε/2)
   let height := ε / (2*(1+|s|))
