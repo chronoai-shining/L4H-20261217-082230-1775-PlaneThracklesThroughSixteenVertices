@@ -160,3 +160,22 @@ done < case15-source.files
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexFifteen.olean TenVertexFifteen.lean
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexSixteen.lean
 ```
+
+
+## Seventeen ten-vertex entries
+
+`Thrackle.ten_vertex_case_16` excludes `theta_1_4_6_rot0`, the first rotation of the theta graph with paths of one, four and six edges. Its matching census identity is `Thrackle.ten_vertex_entry_16`. The combined theorem `Thrackle.ten_vertex_seventeen_entries` covers census indices 0 through 16.
+
+The archive `case16-source.tar.xz` contains 893 ordered Lean sources and has SHA-256 `09901d8cfdce698c33249ac4ab0a1e7005a098dbb8c3195068845f4555a37da6`. First compile the preceding sections and keep their modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case16
+tar -xJf case16-source.tar.xz -C case16
+(cd case16 && shasum -a 256 -c ../case16-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case16:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case16/$name"
+  lean -t0 -o "${source%.lean}.olean" "$source" || exit
+done < case16-source.files
+lean -t0 -o TenVertexSeventeen.olean TenVertexSeventeen.lean
+```
