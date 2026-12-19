@@ -120,3 +120,25 @@ remain open.
 lean -t0 research/smooth-drawing-general-position/SmoothArcPatch.lean
 lean -t0 research/smooth-drawing-general-position/LocalArcIsolation.lean
 ```
+
+## Patch intervals and pairwise crossings
+
+`LocalPatchInterval.monotone_nhds` gives a small chart interval
+on which the horizontal derivative is nonzero and the horizontal
+coordinate is strictly monotone or strictly antitone.
+`LocalPatchInterval.strip_intervals` turns a sufficiently narrow
+horizontal strip into an interval of arc parameters in either
+orientation.
+
+`PatchedPairCrossing.existsUnique_after_patch` transfers existence
+and uniqueness of the perturbed graphs' crossing to the original
+parametrized domains, under the stated isolation and coordinate
+hypotheses. A mixed crossing lies in both patches because it lies
+in the isolating neighborhood and its horizontal coordinate belongs
+to the strip. A crossing with both arcs outside the patches would
+be an original crossing, whose parameter lies in a patch.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/LocalPatchInterval.lean
+lean -t0 research/smooth-drawing-general-position/PatchedPairCrossing.lean
+```
