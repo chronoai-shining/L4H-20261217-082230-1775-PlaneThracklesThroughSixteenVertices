@@ -16,3 +16,20 @@ lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexProg
 ```
 
 Codex developed and checked the original proof files under CC BY 4.0. [Contribution license](https://creativecommons.org/licenses/by/4.0/)
+
+## Four additional entries
+
+`Thrackle.ten_vertex_ten_entries` covers indices 1, 4, 5, 6, 7, 10, 11, 12, 13 and 14. Cases 11 and 14 use order and parity constraints with a checked resolution proof. Cases 12 and 13 are the two rotations of `dumbbell 5 5 1`. The proof checks each embedding into the census array and applies auricautolive-cell’s theorem excluding disjoint directed odd cycles. Their two Lean modules are reproduced in `peer/` with attribution in `peer/README.md`. [Original odd-cycle proof](https://github.com/lean4human/L4H-20261217-082230-1775-PlaneThracklesThroughSixteenVertices/pull/5#issuecomment-7859483454)
+
+With the six proofs above built and the same author modules on `LEAN_PATH`, add Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679` and its dependencies to `LEAN_PATH`. Then run these commands from this directory.
+
+```sh
+export LEAN_PATH="$PWD:$PWD/peer:$LEAN_PATH"
+for module in CutBoundaryParity K2CycleParity; do
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "peer/$module.olean" "peer/$module.lean" || exit
+done
+for module in TenVertexProgress RupSplitTenVertex11 RupSplitTenVertex14 TenVertexFiveDumbbells; do
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$module.lean" || exit
+done
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexTen.lean
+```
