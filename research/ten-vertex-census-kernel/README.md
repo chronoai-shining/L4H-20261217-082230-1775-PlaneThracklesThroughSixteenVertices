@@ -60,3 +60,21 @@ done
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexTen.olean TenVertexTen.lean
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexEleven.lean
 ```
+
+## Triangle and eight-cycle figure-eight
+
+`Thrackle.ten_vertex_case_0` excludes the ten-vertex census entry `wedge_3_8_rot0` using the crossing order, cut parity and triangle conditions. `Thrackle.ten_vertex_entry_0` identifies its name, edges and rotation. `Thrackle.ten_vertex_twelve_entries` combines it with the eleven exclusions above. [Pinned abstract pattern definitions](https://github.com/trivial-si/ctc/blob/80fed7267f0df626ac98b610164c63117e195310/lean/formula/ThrackleFormula/Spec.lean)
+
+The source archive contains `TenCase0Part000.lean` through `TenCase0Part200.lean` and the final theorem file. It contains 202 Lean source files. The archive SHA-256 is `411ebaf0555b9105da6c17dd21236fba054d14e3824b24b9935ae5c32b7caee7`. Build the earlier sections through `TenVertexEleven.olean` with their dependencies on `LEAN_PATH`, then run the following from this directory.
+
+```sh
+mkdir -p case0
+tar -xJf case0-source.tar.xz -C case0
+(cd case0 && shasum -a 256 -c ../case0-source.sha256)
+export LEAN_PATH="$PWD:$PWD/case0:$PWD/case3:$PWD/peer:$LEAN_PATH"
+for source in case0/TenCase0Part*.lean case0/TenVertex0.lean; do
+  module=${source%.lean}
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$source" || exit
+done
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexTwelve.lean
+```
