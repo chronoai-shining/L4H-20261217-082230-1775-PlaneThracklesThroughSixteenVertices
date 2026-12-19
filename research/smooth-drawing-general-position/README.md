@@ -11,3 +11,13 @@ build_dir=$(mktemp -d)
 lean -t0 -o "$build_dir/Target.olean" lean/targets/proposition/Target.lean
 LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/TripleCrossing.lean
 ```
+
+## Crossing signs and orders
+
+`SmoothCrossingData.parameters_swap` derives symmetry of the chosen pair of crossing parameters from uniqueness. `crossing_det_nonzero` and `crossing_sign_antisymm` give the required signs from transverse derivative vectors. For vertex-disjoint edges, `first_parameter_interior` and `second_parameter_interior` put both parameters in the open interval. Under `noTripleInteriorCrossings`, `crossing_times_total` makes the crossing-time order strict for distinct other edges. The general-position construction and the conditions involving rotations and triangles remain separate.
+
+Replay after compiling `Target.lean` as above.
+
+```sh
+LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/SmoothCrossingData.lean
+```
