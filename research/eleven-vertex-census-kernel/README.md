@@ -13,3 +13,24 @@ for source in ElevenCompact0Part*.lean ElevenVertex0Compact.lean ElevenVertexIni
   lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
 done
 ```
+
+
+## The first rotation of the five-seven wedge
+
+`Thrackle.eleven_vertex_case_2` excludes `wedge_5_7_rot0`, a figure-eight with cycles of lengths five and seven. The certificate uses 6,060 starting clauses from order and parity and 15,457 proof additions. `Thrackle.eleven_vertex_ten_entries` combines row 2 with the nine excluded rows listed above.
+
+The archive contains 361 Lean sources. Keep the previously built modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case2
+tar -xJf case2-source.tar.xz -C case2
+(cd case2 && shasum -a 256 -c ../case2-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case2:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case2/$name"
+  lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+done < case2-source.files
+lean --trust=0 -DwarningAsError=true -o ElevenVertexTen.olean ElevenVertexTen.lean
+```
+
+The SHA-256 of the source archive is `e41200ac31cf7853dc001c82f12395a5801cee65e541c15d411bbc4c3a15eb02`.
