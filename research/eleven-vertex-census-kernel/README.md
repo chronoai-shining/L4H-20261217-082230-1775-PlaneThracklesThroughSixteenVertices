@@ -34,3 +34,17 @@ lean --trust=0 -DwarningAsError=true -o ElevenVertexTen.olean ElevenVertexTen.le
 ```
 
 The SHA-256 of the source archive is `e41200ac31cf7853dc001c82f12395a5801cee65e541c15d411bbc4c3a15eb02`.
+
+
+## The second rotation of the one-two-nine theta graph
+
+`Thrackle.eleven_vertex_case_21` excludes `theta_1_2_9_rot1`, a theta graph with paths of one, two and nine edges. The new proof uses 116 clauses from order and parity and 270 certificate additions. The first rotation admits a model for the order and parity conditions alone. `Thrackle.eleven_vertex_eleven_entries` adds row 21 to the ten rows already covered.
+
+Keep the previously built modules on `LEAN_PATH`. Run the following from this directory.
+
+```sh
+shasum -a 256 -c case21-source.sha256 || exit
+for source in ElevenCompact21Part*.lean ElevenVertex21Compact.lean ElevenVertexEleven.lean; do
+  lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+done
+```
