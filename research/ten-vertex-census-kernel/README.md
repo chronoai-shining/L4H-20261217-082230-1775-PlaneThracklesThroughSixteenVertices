@@ -44,3 +44,19 @@ With the earlier two `peer/` modules and Mathlib on `LEAN_PATH`, run the followi
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o AllOddDumbbells.olean AllOddDumbbells.lean
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true AllOddDumbbellCensus.lean
 ```
+
+## Alternating rotation of the triangle-free figure-eight
+
+`Thrackle.ten_vertex_case_3` excludes index 3, `wedge_5_6_rot1`, from its crossing order and parity conditions. The proof is split into 31 parts for sequential replay. `Thrackle.ten_vertex_eleven_entries` joins this case to the ten earlier indexed exclusions.
+
+With the earlier modules and their dependencies built, run these commands from this directory.
+
+```sh
+export LEAN_PATH="$PWD:$PWD/peer:$PWD/case3:$LEAN_PATH"
+for source in case3/TenCase3Part*.lean case3/TenVertex3.lean; do
+  module=${source%.lean}
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$source" || exit
+done
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexTen.olean TenVertexTen.lean
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexEleven.lean
+```
