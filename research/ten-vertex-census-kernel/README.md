@@ -78,3 +78,22 @@ for source in case0/TenCase0Part*.lean case0/TenVertex0.lean; do
 done
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexTwelve.lean
 ```
+
+## Second five-cycle and six-cycle rotation
+
+`Thrackle.ten_vertex_case_2` excludes `wedge_5_6_rot0` using the crossing order, cut parity and triangle conditions. `Thrackle.ten_vertex_entry_2` identifies the exact graph and rotation. The combined theorem `Thrackle.ten_vertex_thirteen_entries` covers 13 of the 28 ten-vertex entries, including both rotations of the five-cycle and six-cycle figure-eight.
+
+The 44 Lean sources for index 2 are in `case2-source.tar.xz`. The archive SHA-256 is `bd1f41af0ab43c13042aba0e7c94728016281e4345857e4906ee27905dac550f`. Build the earlier sections and use this replay from the same directory.
+
+```sh
+mkdir -p case2
+tar -xJf case2-source.tar.xz -C case2
+(cd case2 && shasum -a 256 -c ../case2-source.sha256)
+export LEAN_PATH="$PWD:$PWD/case2:$LEAN_PATH"
+for source in case2/TenCase2Part*.lean case2/TenVertex2.lean; do
+  module=${source%.lean}
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$source" || exit
+done
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexTwelve.olean TenVertexTwelve.lean
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexThirteen.lean
+```
