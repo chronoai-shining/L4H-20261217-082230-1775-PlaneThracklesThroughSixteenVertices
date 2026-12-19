@@ -381,3 +381,24 @@ lean --trust=0 -DwarningAsError=true -o TenVertexTwentySeven.olean TenVertexTwen
 ```
 
 The SHA-256 of the source archive is `f909c752017e6c768db61d8dc5a82cb059cfaffd122ddbc6e070a35cabf9fee8`.
+
+
+## Complete ten-vertex census
+
+`Thrackle.ten_vertex_case_27` excludes `theta_3_4_4_rot1`, the second rotation of the theta graph with paths of three, four and four edges. `Thrackle.ten_vertex_census_length` establishes that the author’s ten-vertex census has 28 entries. `Thrackle.ten_vertex_census_complete` excludes every abstract pattern satisfying the source constraints on any member of that list.
+
+The last certificate uses 3,924 starting clauses and 10,774 proof additions. The archive `case27-source.tar.xz` contains 247 ordered Lean source files. Keep the previously compiled modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case27
+tar -xJf case27-source.tar.xz -C case27
+(cd case27 && shasum -a 256 -c ../case27-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case27:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case27/$name"
+  lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+done < case27-source.files
+lean --trust=0 -DwarningAsError=true -o TenVertexCensusComplete.olean TenVertexCensusComplete.lean
+```
+
+The SHA-256 of the source archive is `fd7e0970c1d9040d98b38a6db24b91c954964896a9fbfd842918ff68acfeb09b`.
