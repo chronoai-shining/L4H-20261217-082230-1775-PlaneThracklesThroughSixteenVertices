@@ -217,3 +217,22 @@ while IFS= read -r name; do
 done < case18-source.files
 lean -t0 -o TenVertexNineteen.olean TenVertexNineteen.lean
 ```
+
+
+## Twenty ten-vertex entries
+
+`Thrackle.ten_vertex_case_19` excludes `theta_1_5_5_rot1`, the second rotation of the theta graph with paths of one, five and five edges. The matching census identity is `Thrackle.ten_vertex_entry_19`. The theorem `Thrackle.ten_vertex_twenty_entries` covers census indices 0 through 19.
+
+The archive `case19-source.tar.xz` contains 854 ordered Lean sources and has SHA-256 `32f61a1f12a8952f6c7067dd7d818e95642803c82b3ff0c32f30fd09cc1e535d`. First compile the preceding sections and keep their modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case19
+tar -xJf case19-source.tar.xz -C case19
+(cd case19 && shasum -a 256 -c ../case19-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case19:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case19/$name"
+  lean -t0 -o "${source%.lean}.olean" "$source" || exit
+done < case19-source.files
+lean -t0 -o TenVertexTwenty.olean TenVertexTwenty.lean
+```

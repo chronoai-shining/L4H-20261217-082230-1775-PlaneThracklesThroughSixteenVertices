@@ -39,3 +39,18 @@ For a finite family of smooth graph functions through the same point, `NearbyGra
 ```sh
 lean -t0 research/smooth-drawing-general-position/NearbyGraphs.lean
 ```
+
+`PerturbationSize.finite_slope_bounds` gives uniform slope magnitude and separation bounds for a finite set of distinct slopes. `PerturbationSize.exists_shift` chooses a single positive shift size that works with the common bounds for the perturbation support and its derivative.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/PerturbationSize.lean
+```
+
+`SmoothFamilySeparation.separate_finite_graphs` combines these parts. A finite family of smooth graphs through a point with distinct slopes has a simultaneous smooth perturbation supported in a common interval. Each pair crosses once and transversely in that interval, and triple crossings are absent there. The perturbed graphs coincide with the original graphs near the interval endpoints.
+
+```sh
+build_dir=$(mktemp -d)
+lean -t0 -o "$build_dir/NearbyGraphs.olean" research/smooth-drawing-general-position/NearbyGraphs.lean
+lean -t0 -o "$build_dir/PerturbationSize.olean" research/smooth-drawing-general-position/PerturbationSize.lean
+LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/SmoothFamilySeparation.lean
+```
