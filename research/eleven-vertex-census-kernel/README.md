@@ -48,3 +48,28 @@ for source in ElevenCompact21Part*.lean ElevenVertex21Compact.lean ElevenVertexE
   lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
 done
 ```
+
+
+## The second rotations of the three-nine and six-six wedges
+
+`Thrackle.eleven_vertex_case_1` excludes `wedge_3_9_rot1`. The certificate starts from 18,282 clauses drawn from crossing order, parity and triangle colouring, then replays 25,125 proof additions. A search using only order and signed cut constraints admits a model for this rotation.
+
+`Thrackle.eleven_vertex_case_5` excludes `wedge_6_6_rot1` using 8,095 order and parity clauses and 20,358 proof additions. The theorem `Thrackle.eleven_vertex_thirteen_entries` adds both rows to the earlier exclusions.
+
+The two archives contain 726 and 477 Lean source files. Keep the already built modules on `LEAN_PATH`. Run from this directory.
+
+```sh
+for case in 1 5; do
+  mkdir -p "case$case"
+  tar -xJf "case$case-source.tar.xz" -C "case$case"
+  (cd "case$case" && shasum -a 256 -c "../case$case-source.sha256") || exit
+  export LEAN_PATH="$PWD/case$case:$LEAN_PATH"
+  while IFS= read -r name; do
+    source="case$case/$name"
+    lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+  done < "case$case-source.files"
+done
+lean --trust=0 -DwarningAsError=true -o ElevenVertexThirteen.olean ElevenVertexThirteen.lean
+```
+
+The case 1 archive has SHA-256 `f824b1b7d01923f175b9208780736db29d59e7919953c2d26ad2ac08b1bfd976`. The case 5 archive has SHA-256 `5bbd15e4bd3ea2fcb6128a6f34eecece8a4a8d23040cc0dad02a7ef7ca69dd7a`.
