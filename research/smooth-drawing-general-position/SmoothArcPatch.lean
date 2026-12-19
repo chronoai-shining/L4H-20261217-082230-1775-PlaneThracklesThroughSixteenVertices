@@ -12,6 +12,24 @@ namespace SmoothArcPatch
 
 /-- Replace a smooth arc inside an interval by another smooth arc. If the two
 parametrizations coincide near each endpoint, the patched parametrization is smooth. -/
+private theorem piecewise_interval_eq_outside {F : Type*} {a b : ℝ} (f g : ℝ → F)
+    (ha : (Ioo a b).piecewise g f =ᶠ[𝓝 a] f)
+    (hb : (Ioo a b).piecewise g f =ᶠ[𝓝 b] f) (t : ℝ) (ht : t ∉ Ioo a b) :
+    (Ioo a b).piecewise g f =ᶠ[𝓝 t] f := by
+  rcases eq_or_ne t a with rfl | htA
+  · exact ha
+  rcases eq_or_ne t b with rfl | htB
+  · exact hb
+  have htOut : t < a ∨ b < t := by
+    rcases not_and_or.mp ht with h | h
+    · exact Or.inl (lt_of_le_of_ne (le_of_not_gt h) htA)
+    · exact Or.inr (lt_of_le_of_ne (le_of_not_gt h) htB.symm)
+  rcases htOut with htOut | htOut
+  · filter_upwards [eventually_lt_nhds htOut] with x hx
+    exact Set.piecewise_eq_of_notMem _ _ _ (fun h => hx.not_gt h.1)
+  · filter_upwards [eventually_gt_nhds htOut] with x hx
+    exact Set.piecewise_eq_of_notMem _ _ _ (fun h => hx.not_gt h.2)
+
 theorem contDiff_piecewise_interval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {a b : ℝ} (f g : ℝ → F)
     (hf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f)
@@ -19,27 +37,13 @@ theorem contDiff_piecewise_interval {F : Type*} [NormedAddCommGroup F] [NormedSp
     (ha : (Ioo a b).piecewise g f =ᶠ[𝓝 a] f)
     (hb : (Ioo a b).piecewise g f =ᶠ[𝓝 b] f) :
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ((Ioo a b).piecewise g f) := by
-  classical
   apply contDiff_iff_contDiffAt.mpr
   intro t
   by_cases ht : t ∈ Ioo a b
   · apply hg.contDiffAt.congr_of_eventuallyEq
     filter_upwards [isOpen_Ioo.eventually_mem ht] with x hx
     exact Set.piecewise_eq_of_mem _ _ _ hx
-  · rcases eq_or_ne t a with rfl | htA
-    · exact hf.contDiffAt.congr_of_eventuallyEq ha
-    rcases eq_or_ne t b with rfl | htB
-    · exact hf.contDiffAt.congr_of_eventuallyEq hb
-    apply hf.contDiffAt.congr_of_eventuallyEq
-    have htOut : t < a ∨ b < t := by
-      rcases not_and_or.mp ht with h | h
-      · exact Or.inl (lt_of_le_of_ne (le_of_not_gt h) htA)
-      · exact Or.inr (lt_of_le_of_ne (le_of_not_gt h) htB.symm)
-    rcases htOut with htOut | htOut
-    · filter_upwards [eventually_lt_nhds htOut] with x hx
-      exact Set.piecewise_eq_of_notMem _ _ _ (fun h => hx.not_gt h.1)
-    · filter_upwards [eventually_gt_nhds htOut] with x hx
-      exact Set.piecewise_eq_of_notMem _ _ _ (fun h => hx.not_gt h.2)
+  · exact hf.contDiffAt.congr_of_eventuallyEq (piecewise_interval_eq_outside f g ha hb t ht)
 
 /-- The horizontal chart coordinate is preserved by vertical replacement in
 the chart. The formula expresses the replacement in the original coordinates. -/
@@ -52,7 +56,7 @@ theorem shear_replacement (x y p q s value : ℝ) :
 /-- Patch one arc in shear coordinates. The horizontal coordinate is unchanged
 at every parameter. The arc remains smooth and regular wherever its original
 horizontal derivative is nonzero. -/
-theorem exists_smooth_replacement {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
+theorem exists_smooth_replacement_with_germs {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
     (hR : 0 < R)
     (hx : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) x)
     (hy : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) y)
@@ -61,7 +65,7 @@ theorem exists_smooth_replacement {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
     (hKeep : ∀ z, R/2 ≤ |z| → g z = f z)
     (ha : |x a - p + s * (y a-q)| = R) (hb : |x b - p + s * (y b-q)| = R) :
     ∃ c : ℝ → ℝ × ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) c ∧
-      (∀ t ∉ Ioo a b, c t = (x t,y t)) ∧
+      (∀ t ∉ Ioo a b, c =ᶠ[𝓝 t] fun u => (x u,y u)) ∧
       (∀ t ∈ Ioo a b, (c t).2 = q + g (x t - p + s * (y t-q))) ∧
       (∀ t, (c t).1 - p + s * ((c t).2-q) = x t - p + s * (y t-q)) ∧
       (∀ t, deriv (fun u => x u - p + s * (y u-q)) t ≠ 0 → deriv c t ≠ 0) := by
@@ -99,7 +103,7 @@ theorem exists_smooth_replacement {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
     · simp [c, ht, fixed, X]
   refine ⟨c,hSmooth,?_,?_,hHorizontal,?_⟩
   · intro t ht
-    exact Set.piecewise_eq_of_notMem _ _ _ ht
+    exact piecewise_interval_eq_outside fixed replacement (hNearEq a ha) (hNearEq b hb) t ht
   · intro t ht
     rw [show c t = replacement t from Set.piecewise_eq_of_mem _ _ _ ht]
   · intro t ht hZero
@@ -120,8 +124,26 @@ theorem exists_smooth_replacement {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
     have hFun : (fun u => (c u).1-p+s*((c u).2-q)) = X := funext hHorizontal
     simpa [hFun] using hDeriv
 
+theorem exists_smooth_replacement {x y f g : ℝ → ℝ} {a b p q s R : ℝ}
+    (hR : 0 < R)
+    (hx : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) x)
+    (hy : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) y)
+    (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g)
+    (hGraph : ∀ t ∈ Icc a b, f (x t - p + s * (y t-q)) = y t-q)
+    (hKeep : ∀ z, R/2 ≤ |z| → g z = f z)
+    (ha : |x a - p + s * (y a-q)| = R) (hb : |x b - p + s * (y b-q)| = R) :
+    ∃ c : ℝ → ℝ × ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) c ∧
+      (∀ t ∉ Ioo a b, c t = (x t,y t)) ∧
+      (∀ t ∈ Ioo a b, (c t).2 = q + g (x t - p + s * (y t-q))) ∧
+      (∀ t, (c t).1 - p + s * ((c t).2-q) = x t - p + s * (y t-q)) ∧
+      (∀ t, deriv (fun u => x u - p + s * (y u-q)) t ≠ 0 → deriv c t ≠ 0) := by
+  obtain ⟨c,hC,hOutside,hRest⟩ :=
+    exists_smooth_replacement_with_germs hR hx hy hg hGraph hKeep ha hb
+  exact ⟨c,hC,fun t ht => (hOutside t ht).self_of_nhds,hRest⟩
+
 end SmoothArcPatch
 
 #print axioms SmoothArcPatch.contDiff_piecewise_interval
 #print axioms SmoothArcPatch.shear_replacement
 #print axioms SmoothArcPatch.exists_smooth_replacement
+#print axioms SmoothArcPatch.exists_smooth_replacement_with_germs

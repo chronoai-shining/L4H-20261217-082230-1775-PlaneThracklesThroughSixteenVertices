@@ -40,6 +40,20 @@ private theorem patch_at_crossing {coordinate : B → C} {strip : Set C} {near :
   refine ⟨hChart, ?_⟩
   rwa [← b.preserve u, ← he, a.preserve t]
 
+theorem crossing_in_patches {coordinate : B → C} {strip : Set C} {near : Set B}
+    (a b : ArcPatch (A := A) coordinate strip near)
+    {t₀ u₀ v w : A} (ht₀ : t₀ ∈ a.patch)
+    (hold : ∀ t ∈ a.domain, ∀ u ∈ b.domain, a.old t = b.old u → (t,u) = (t₀,u₀))
+    (hv : v ∈ a.domain) (hw : w ∈ b.domain) (he : a.new v = b.new w) :
+    v ∈ a.patch ∧ w ∈ b.patch := by
+  have hvP : v ∈ a.patch := by
+    by_contra hnv
+    have hnw : w ∉ b.patch := fun h => hnv (patch_at_crossing b a h hv he.symm)
+    have hOriginal := hold v hv w hw (by simpa only [a.same v hnv,b.same w hnw] using he)
+    have hvEq : v = t₀ := congrArg Prod.fst hOriginal
+    exact hnv (hvEq.symm ▸ ht₀)
+  exact ⟨hvP,patch_at_crossing a b hvP hw he⟩
+
 /-- If the unique original crossing lies in the patch and the two edited
 graphs intersect once in the strip, the edited parametrized arcs also
 intersect once on their domains. -/
@@ -58,13 +72,7 @@ theorem existsUnique_after_patch {coordinate : B → C} {strip : Set C} {near : 
     rw [b.graph_eq u hu, b.preserve u, hzu]
   refine ⟨(t,u),⟨a.in_domain ht,b.in_domain hu,htGraph.trans (hz.2.trans huGraph.symm)⟩,?_⟩
   rintro ⟨v,w⟩ ⟨hv,hw,he⟩
-  have hvP : v ∈ a.patch := by
-    by_contra hnv
-    have hnw : w ∉ b.patch := fun h => hnv (patch_at_crossing b a h hv he.symm)
-    have hOriginal := hold v hv w hw (by simpa only [a.same v hnv,b.same w hnw] using he)
-    have hvEq : v = t₀ := congrArg Prod.fst hOriginal
-    exact hnv (hvEq.symm ▸ ht₀)
-  have hwP := patch_at_crossing a b hvP hw he
+  obtain ⟨hvP,hwP⟩ := crossing_in_patches a b ht₀ hold hv hw he
   have hSameZ : coordinate (a.new v) = coordinate (b.new w) := congrArg coordinate he
   have hvz : coordinate (a.new v) = z := by
     apply hUnique

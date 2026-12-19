@@ -161,3 +161,33 @@ distinct graph slopes and a nonzero horizontal speed.
 lean -t0 research/smooth-drawing-general-position/FiniteArcIsolation.lean
 lean -t0 research/smooth-drawing-general-position/PatchedTangents.lean
 ```
+
+## Assembling patches from local chart data
+
+`CommonPatchIntervals.exists_windows` chooses a suitable
+parameter window for every arc and a common positive upper
+bound on the strip width. The windows can enforce a given
+local graph identity or other property near the crossing.
+
+`ArcPatchConstruction.exists_patch` constructs a smooth,
+injective and regular patched arc from an isolated chart and
+a perturbed graph. It records the original derivative wherever
+the patch leaves the arc unchanged and the graph-lift derivative
+inside the patch.
+
+`PatchedFamilyCrossings.separated` lifts the graph separation
+to the patched parameter domains, including pairwise existence,
+uniqueness, transversality and exclusion of triple crossings.
+The construction now requires the simultaneous chart, small
+strip and isolation data from the given drawing.
+
+```sh
+build_dir=$(mktemp -d)
+export LEAN_PATH="$build_dir:$LEAN_PATH"
+src=research/smooth-drawing-general-position
+for module in SmoothArcPatch LocalPatchInterval PatchedPairCrossing LocalArcIsolation PatchedTangents ArcPatchConstruction; do
+  lean -t0 -o "$build_dir/$module.olean" "$src/$module.lean" || exit
+done
+lean -t0 "$src/CommonPatchIntervals.lean"
+lean -t0 "$src/PatchedFamilyCrossings.lean"
+```
