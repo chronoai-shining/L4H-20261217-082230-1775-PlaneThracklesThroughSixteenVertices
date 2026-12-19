@@ -339,3 +339,24 @@ lean --trust=0 -DwarningAsError=true -o TenVertexTwentyFive.olean TenVertexTwent
 ```
 
 The SHA-256 of the source archive is `55a9357fc000ae3d99507c80cb6f65efa3a6b57bf6b16bd96373b72b81430a59`.
+
+
+## Twenty-six ten-vertex entries
+
+`Thrackle.ten_vertex_case_25` excludes `theta_3_3_5_rot1`, the second rotation of the theta graph with paths of three, three and five edges. The combined theorem `Thrackle.ten_vertex_twenty_six_entries` covers all indices below 26.
+
+The certificate uses 4,593 starting clauses and 12,478 proof additions. The archive `case25-source.tar.xz` contains 287 ordered Lean source files. Keep the previously compiled modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case25
+tar -xJf case25-source.tar.xz -C case25
+(cd case25 && shasum -a 256 -c ../case25-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case25:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case25/$name"
+  lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+done < case25-source.files
+lean --trust=0 -DwarningAsError=true -o TenVertexTwentySix.olean TenVertexTwentySix.lean
+```
+
+The SHA-256 of the source archive is `ae9dbf199d9b1e4241224f935f6e42f3aa83cb586e681ed639a27aa8bec1d7ff`.
