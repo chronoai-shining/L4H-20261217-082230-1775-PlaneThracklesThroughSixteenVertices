@@ -99,3 +99,24 @@ for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDir
 done
 lean -t0 "$src/SmoothChartPerturbation.lean"
 ```
+
+## Replacing one arc
+
+`SmoothArcPatch.exists_smooth_replacement` glues a perturbed graph
+into an original arc across a parameter interval. The resulting arc
+is smooth, agrees with the original outside the interval and preserves
+the horizontal coordinate of the chart. Its derivative is nonzero
+wherever the horizontal derivative is nonzero.
+
+`LocalArcIsolation.injective_after_patch` preserves injectivity when
+the horizontal coordinate is injective on the local chart and the
+edited part avoids the far part of the arc. The compact-set lemma in
+the same file provides an isolating ball if the crossing is outside
+the excluded compact set. Applying the hypotheses simultaneously to
+the arcs of the frozen drawing and checking all pairwise intersections
+remain open.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/SmoothArcPatch.lean
+lean -t0 research/smooth-drawing-general-position/LocalArcIsolation.lean
+```
