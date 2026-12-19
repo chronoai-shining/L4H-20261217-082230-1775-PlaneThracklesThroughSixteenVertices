@@ -8,10 +8,11 @@ open Set
 
 namespace SmoothFamilySeparation
 
-theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
+theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
     (hSmooth : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i))
-    (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0)) :
-    ∃ (R : ℝ) (g : I → ℝ → ℝ), 0 < R ∧
+    (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0))
+    {bound : ℝ} (hBound : 0 < bound) :
+    ∃ (R : ℝ) (g : I → ℝ → ℝ), 0 < R ∧ R < bound ∧
       (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i)) ∧
       (∀ i x, R / 2 ≤ |x| → g i x = f i x) ∧
       (∀ i j, i ≠ j → ∃! x, x ∈ Ioo (-R) R ∧ g i x = g j x) ∧
@@ -30,8 +31,16 @@ theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
     (hSmooth i).continuous_deriv (by norm_num)
   have hDiff (i : I) (x : ℝ) : DifferentiableAt ℝ (f i) x :=
     (hSmooth i).differentiable (by simp) x
-  obtain ⟨R,hR,hWindow⟩ := NearbyGraphs.common_slope_window f
+  obtain ⟨window,hW,hWindow'⟩ := NearbyGraphs.common_slope_window f
     (fun i => (hContDeriv i).continuousAt) hη
+  let R := min window (bound / 2)
+  have hR : 0 < R := lt_min hW (by positivity)
+  have hRadiusBound : R < bound := (min_le_right _ _).trans_lt (by linarith)
+  have hRadiusWindow : R ≤ window := min_le_left _ _
+  have hWindow (i : I) (t : ℝ) (ht : t ∈ Icc (-R) R) :
+      |deriv (f i) t - a i| ≤ η := by
+    apply hWindow' i t
+    exact ⟨(neg_le_neg hRadiusWindow).trans ht.1, ht.2.trans hRadiusWindow⟩
   have hErr (i : I) (x : ℝ) (hx : x ∈ Icc (-R) R) : |f i x-a i*x| ≤ η*|x| :=
     NearbyGraphs.graph_remainder hR.le (hOrigin i) (fun t _ => hDiff i t) (hWindow i) hx
   let bump : ContDiffBump (0 : ℝ) := ⟨R/4,R/2,by positivity,by linarith⟩
@@ -85,7 +94,7 @@ theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
         (by linarith)
     rw [deriv_sub (hDiffG i x) (hDiffG j x)] at hPos
     exact sub_pos.mp hPos
-  refine ⟨R,g,hR,hSmoothG,?_,?_,?_,?_⟩
+  refine ⟨R,g,hR,hRadiusBound,hSmoothG,?_,?_,?_,?_⟩
   · intro i x hx
     simp [g, NearbyGraphs.shifted, hOutside x hx]
   · intro i j hij
@@ -111,6 +120,20 @@ theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
       (by linarith : 2*|δ*(a i+a j)| ≤ R/4) hBump₀ hFlat
       (hErr i x hx) (hErr j x hx) (hErr k x hx)
 
+theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
+    (hSmooth : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i))
+    (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0)) :
+    ∃ (R : ℝ) (g : I → ℝ → ℝ), 0 < R ∧
+      (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i)) ∧
+      (∀ i x, R / 2 ≤ |x| → g i x = f i x) ∧
+      (∀ i j, i ≠ j → ∃! x, x ∈ Ioo (-R) R ∧ g i x = g j x) ∧
+      (∀ i j, i ≠ j → ∀ x ∈ Ioo (-R) R, deriv (g i) x ≠ deriv (g j) x) ∧
+      ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ x ∈ Icc (-R) R,
+        ¬ (g i x = g j x ∧ g i x = g k x) := by
+  obtain ⟨R,g,hR,_,hRest⟩ := separate_finite_graphs_below f hSmooth hOrigin hSlopes zero_lt_one
+  exact ⟨R,g,hR,hRest⟩
+
 end SmoothFamilySeparation
 
 #print axioms SmoothFamilySeparation.separate_finite_graphs
+#print axioms SmoothFamilySeparation.separate_finite_graphs_below

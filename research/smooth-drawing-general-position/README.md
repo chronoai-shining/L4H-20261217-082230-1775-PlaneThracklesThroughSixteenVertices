@@ -66,13 +66,36 @@ of the crossing and the original parameter. The derivative of the graph at
 the crossing is the new slope.
 
 `CommonSmoothGraph.exists_chart` combines these steps for finite families of
-arcs with a common crossing point. Extending the local graphs for use in
-the perturbation theorem and gluing the modified arcs into the drawing
-remain open here.
+arcs with a common crossing point.
 
 ```sh
 build_dir=$(mktemp -d)
 lean -t0 -o "$build_dir/GraphChartDirection.olean" research/smooth-drawing-general-position/GraphChartDirection.lean
 lean -t0 -o "$build_dir/LocalSmoothGraph.olean" research/smooth-drawing-general-position/LocalSmoothGraph.lean
 LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/CommonSmoothGraph.lean
+```
+
+## Perturbation inside the chart
+
+For globally smooth arcs, the inverse function is smooth on a common
+neighborhood of each crossing. `SmoothGraphExtension.exists_global_graph`
+uses a bump function to extend each graph while preserving its values
+and slope near the crossing.
+
+`SmoothChartPerturbation.exists_separated_chart` fits the whole
+perturbation interval inside the common graph chart. Each pair crosses
+once and transversely, and triple crossings are absent there. All
+graph functions agree with the original arcs near the interval
+endpoints. The next step is to glue the changes into the original
+parametrized drawing and check the pairwise incidences outside the
+local chart.
+
+```sh
+build_dir=$(mktemp -d)
+export LEAN_PATH="$build_dir:$LEAN_PATH"
+src=research/smooth-drawing-general-position
+for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDirection SmoothGraphExtension; do
+  lean -t0 -o "$build_dir/$module.olean" "$src/$module.lean" || exit
+done
+lean -t0 "$src/SmoothChartPerturbation.lean"
 ```
