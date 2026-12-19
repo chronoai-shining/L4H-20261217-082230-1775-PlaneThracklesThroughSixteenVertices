@@ -142,3 +142,22 @@ be an original crossing, whose parameter lies in a patch.
 lean -t0 research/smooth-drawing-general-position/LocalPatchInterval.lean
 lean -t0 research/smooth-drawing-general-position/PatchedPairCrossing.lean
 ```
+
+## Controlling the perturbation neighborhood
+
+`FiniteArcIsolation.exists_isolation` excludes every specified far
+piece of every arc and every vertex from one ball about the crossing.
+`SmoothChartPerturbation.exists_separated_chart_near` keeps all
+perturbed graph points inside any prescribed positive ball radius.
+The chart uses `SmoothFamilySeparation.separate_finite_graphs_in_box`
+to bound both horizontal and vertical coordinates.
+
+`PatchedTangents.hasDerivAt_graph_lift` computes the derivative of the
+perturbed graph lifted to the original coordinates.
+`PatchedTangents.transverse` gives pairwise transversality from
+distinct graph slopes and a nonzero horizontal speed.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/FiniteArcIsolation.lean
+lean -t0 research/smooth-drawing-general-position/PatchedTangents.lean
+```

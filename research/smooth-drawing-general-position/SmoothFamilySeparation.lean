@@ -8,13 +8,14 @@ open Set
 
 namespace SmoothFamilySeparation
 
-theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
+theorem separate_finite_graphs_in_box {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
     (hSmooth : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i))
     (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0))
-    {bound : ℝ} (hBound : 0 < bound) :
+    {bound height : ℝ} (hBound : 0 < bound) (hHeight : 0 < height) :
     ∃ (R : ℝ) (g : I → ℝ → ℝ), 0 < R ∧ R < bound ∧
       (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i)) ∧
       (∀ i x, R / 2 ≤ |x| → g i x = f i x) ∧
+      (∀ i x, x ∈ Icc (-R) R → |g i x| < height) ∧
       (∀ i j, i ≠ j → ∃! x, x ∈ Ioo (-R) R ∧ g i x = g j x) ∧
       (∀ i j, i ≠ j → ∀ x ∈ Ioo (-R) R, deriv (g i) x ≠ deriv (g j) x) ∧
       ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ x ∈ Icc (-R) R,
@@ -33,10 +34,15 @@ theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → 
     (hSmooth i).differentiable (by simp) x
   obtain ⟨window,hW,hWindow'⟩ := NearbyGraphs.common_slope_window f
     (fun i => (hContDeriv i).continuousAt) hη
-  let R := min window (bound / 2)
-  have hR : 0 < R := lt_min hW (by positivity)
-  have hRadiusBound : R < bound := (min_le_right _ _).trans_lt (by linarith)
-  have hRadiusWindow : R ≤ window := min_le_left _ _
+  let Kbox := 2*M + η
+  have hKbox : 0 < Kbox := by dsimp [Kbox]; positivity
+  let R := min (min window (bound / 2)) (height / (2*Kbox))
+  have hR : 0 < R := lt_min (lt_min hW (by positivity)) (by positivity)
+  have hRadiusBound : R < bound := (min_le_left _ _).trans_lt
+    ((min_le_right _ _).trans_lt (by linarith))
+  have hRadiusWindow : R ≤ window := (min_le_left _ _).trans (min_le_left _ _)
+  have hRBox : R * (2*Kbox) ≤ height :=
+    (le_div_iff₀ (by positivity : 0 < 2*Kbox)).mp (min_le_right _ _)
   have hWindow (i : I) (t : ℝ) (ht : t ∈ Icc (-R) R) :
       |deriv (f i) t - a i| ≤ η := by
     apply hWindow' i t
@@ -94,7 +100,34 @@ theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → 
         (by linarith)
     rw [deriv_sub (hDiffG i x) (hDiffG j x)] at hPos
     exact sub_pos.mp hPos
-  refine ⟨R,g,hR,hRadiusBound,hSmoothG,?_,?_,?_,?_⟩
+  have hHeightG (i : I) (x : ℝ) (hx : x ∈ Icc (-R) R) : |g i x| < height := by
+    have hAbsX : |x| ≤ R := abs_le.mpr hx
+    have hBase : |f i x| ≤ (M+η)*R := by
+      calc
+        |f i x| = |(f i x-a i*x) + a i*x| := by congr 1; ring
+        _ ≤ |f i x-a i*x| + |a i*x| := abs_add_le _ _
+        _ ≤ (M+η)*R := by
+          rw [abs_mul]
+          have hA := mul_le_mul (hBounds i) hAbsX (abs_nonneg x) hM.le
+          have hE := (hErr i x hx).trans (mul_le_mul_of_nonneg_left hAbsX hη.le)
+          linarith
+    have hSmall := (hShift (a i) (a i) (hBounds i) (hBounds i)).1
+    have hSmall' : δ*|a i| ≤ R := by
+      rw [show a i+a i = 2*a i by ring, abs_mul, abs_of_nonneg hδ.le,
+        abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hSmall
+      nlinarith
+    have hQuadratic : |δ*(a i)^2| ≤ R*M := by
+      rw [abs_mul,abs_of_nonneg hδ.le,abs_pow,pow_two,← mul_assoc]
+      exact mul_le_mul hSmall' (hBounds i) (abs_nonneg _) hR.le
+    have hShifted : |δ*(a i)^2 * bump x| ≤ R*M := by
+      rw [abs_mul]
+      exact (mul_le_mul_of_nonneg_left (hBump₀ x) (abs_nonneg _)).trans
+        (by simpa using hQuadratic)
+    calc
+      |g i x| ≤ |f i x| + |δ*(a i)^2 * bump x| := abs_add_le _ _
+      _ ≤ R*Kbox := by dsimp [Kbox]; linarith
+      _ < height := by nlinarith
+  refine ⟨R,g,hR,hRadiusBound,hSmoothG,?_,hHeightG,?_,?_,?_⟩
   · intro i x hx
     simp [g, NearbyGraphs.shifted, hOutside x hx]
   · intro i j hij
@@ -120,6 +153,21 @@ theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → 
       (by linarith : 2*|δ*(a i+a j)| ≤ R/4) hBump₀ hFlat
       (hErr i x hx) (hErr j x hx) (hErr k x hx)
 
+theorem separate_finite_graphs_below {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
+    (hSmooth : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i))
+    (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0))
+    {bound : ℝ} (hBound : 0 < bound) :
+    ∃ (R : ℝ) (g : I → ℝ → ℝ), 0 < R ∧ R < bound ∧
+      (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i)) ∧
+      (∀ i x, R / 2 ≤ |x| → g i x = f i x) ∧
+      (∀ i j, i ≠ j → ∃! x, x ∈ Ioo (-R) R ∧ g i x = g j x) ∧
+      (∀ i j, i ≠ j → ∀ x ∈ Ioo (-R) R, deriv (g i) x ≠ deriv (g j) x) ∧
+      ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ x ∈ Icc (-R) R,
+        ¬ (g i x = g j x ∧ g i x = g k x) := by
+  obtain ⟨R,g,hR,hSmall,hG,hSupport,_,hRest⟩ :=
+    separate_finite_graphs_in_box f hSmooth hOrigin hSlopes hBound zero_lt_one
+  exact ⟨R,g,hR,hSmall,hG,hSupport,hRest⟩
+
 theorem separate_finite_graphs {I : Type*} [Fintype I] (f : I → ℝ → ℝ)
     (hSmooth : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i))
     (hOrigin : ∀ i, f i 0 = 0) (hSlopes : Function.Injective (fun i => deriv (f i) 0)) :
@@ -137,3 +185,4 @@ end SmoothFamilySeparation
 
 #print axioms SmoothFamilySeparation.separate_finite_graphs
 #print axioms SmoothFamilySeparation.separate_finite_graphs_below
+#print axioms SmoothFamilySeparation.separate_finite_graphs_in_box

@@ -65,6 +65,64 @@ open Set
 /-- Put the concurrent curves in a single shear chart and perturb the graphs
 there. The returned unperturbed graphs agree with the original arcs locally.
 The perturbed graphs agree with them outside half of the crossing interval. -/
+theorem exists_separated_chart_near {I : Type*} [Fintype I] (x y : I → ℝ → ℝ)
+    (a dx dy : I → ℝ) {p q : ℝ}
+    (hx : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (x i))
+    (hy : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (y i))
+    (hdx : ∀ i, HasDerivAt (x i) (dx i) (a i))
+    (hdy : ∀ i, HasDerivAt (y i) (dy i) (a i))
+    (hp : ∀ i, x i (a i) = p) (hq : ∀ i, y i (a i) = q)
+    (hn : ∀ i, (dx i, dy i) ≠ (0 : ℝ × ℝ))
+    (ht : ∀ i j, i ≠ j → dx i * dy j - dy i * dx j ≠ 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (s R : ℝ) (f g u : I → ℝ → ℝ), 0 < R ∧
+      (∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (f i) ∧
+        ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g i) ∧ u i 0 = a i) ∧
+      (∀ i, ∀ᶠ t in 𝓝 (a i),
+        let z := x i t - p + s * (y i t - q)
+        u i z = t ∧ f i z = y i t - q) ∧
+      (∀ i z, z ∈ Icc (-R) R →
+        x i (u i z) - p + s * (y i (u i z) - q) = z ∧
+        f i z = y i (u i z) - q) ∧
+      (∀ i z, R / 2 ≤ |z| → g i z = f i z) ∧
+      (∀ i z, z ∈ Icc (-R) R →
+        (p + z - s * g i z, q + g i z) ∈ Metric.ball (p,q) ε) ∧
+      (∀ i j, i ≠ j → ∃! z, z ∈ Ioo (-R) R ∧ g i z = g j z) ∧
+      (∀ i j, i ≠ j → ∀ z ∈ Ioo (-R) R, deriv (g i) z ≠ deriv (g j) z) ∧
+      ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ z ∈ Icc (-R) R,
+        ¬ (g i z = g j z ∧ g i z = g k z) := by
+  obtain ⟨s,f,u,hF,hSlopes,hLeft,hRight⟩ := exists_global_chart x y a dx dy hx hy hdx hdy hp hq hn ht
+  obtain ⟨limit,hLimit,hCommon⟩ := Metric.eventually_nhds_iff_ball.mp (eventually_all.mpr hRight)
+  let cap := min limit (ε/2)
+  let height := ε / (2*(1+|s|))
+  have hcap : 0 < cap := lt_min hLimit (by positivity)
+  have hheight : 0 < height := by dsimp [height]; positivity
+  obtain ⟨R,g,hR,hSmall,hG,hOutside,hVertical,hCross,hTan,hTriple⟩ :=
+    SmoothFamilySeparation.separate_finite_graphs_in_box f (fun i => (hF i).1)
+      (fun i => (hF i).2.2.1) hSlopes hcap hheight
+  refine ⟨s,R,f,g,u,hR,fun i => ⟨(hF i).1, hG i, (hF i).2.2.2⟩,
+    hLeft,?_,hOutside,?_,hCross,hTan,hTriple⟩
+  · intro i z hz
+    apply hCommon z _ i
+    simpa [Metric.mem_ball, Real.dist_eq] using
+      ((abs_le.mpr hz).trans_lt (hSmall.trans_le (min_le_left limit (ε/2))))
+  · intro i z hz
+    have hZ : |z| < ε/2 := (abs_le.mpr hz).trans_lt
+      (hSmall.trans_le (min_le_right limit (ε/2)))
+    have hV := hVertical i z hz
+    have hV' : |g i z| * (2*(1+|s|)) < ε :=
+      (lt_div_iff₀ (by positivity : 0 < 2*(1+|s|))).mp hV
+    have hVMul : 0 ≤ |g i z| * |s| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
+    rw [Metric.mem_ball,Prod.dist_eq,max_lt_iff]
+    simp only [Real.dist_eq]
+    have hFirst : p + z - s * g i z - p = z - s * g i z := by ring
+    have hSecond : q + g i z - q = g i z := by ring
+    rw [hFirst,hSecond]
+    refine ⟨(abs_sub _ _).trans_lt ?_,?_⟩
+    · rw [abs_mul]
+      nlinarith [abs_nonneg (g i z)]
+    · nlinarith [abs_nonneg (g i z)]
+
 theorem exists_separated_chart {I : Type*} [Fintype I] (x y : I → ℝ → ℝ)
     (a dx dy : I → ℝ) {p q : ℝ}
     (hx : ∀ i, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (x i))
@@ -88,17 +146,12 @@ theorem exists_separated_chart {I : Type*} [Fintype I] (x y : I → ℝ → ℝ)
       (∀ i j, i ≠ j → ∀ z ∈ Ioo (-R) R, deriv (g i) z ≠ deriv (g j) z) ∧
       ∀ i j k, i ≠ j → i ≠ k → j ≠ k → ∀ z ∈ Icc (-R) R,
         ¬ (g i z = g j z ∧ g i z = g k z) := by
-  obtain ⟨s,f,u,hF,hSlopes,hLeft,hRight⟩ := exists_global_chart x y a dx dy hx hy hdx hdy hp hq hn ht
-  obtain ⟨limit,hLimit,hCommon⟩ := Metric.eventually_nhds_iff_ball.mp (eventually_all.mpr hRight)
-  obtain ⟨R,g,hR,hSmall,hG,hOutside,hCross,hTan,hTriple⟩ :=
-    SmoothFamilySeparation.separate_finite_graphs_below f (fun i => (hF i).1)
-      (fun i => (hF i).2.2.1) hSlopes hLimit
-  refine ⟨s,R,f,g,u,hR,fun i => ⟨(hF i).1, hG i, (hF i).2.2.2⟩,
-    hLeft,?_,hOutside,hCross,hTan,hTriple⟩
-  intro i z hz
-  apply hCommon z _ i
-  simpa [Metric.mem_ball, Real.dist_eq] using (abs_le.mpr hz).trans_lt hSmall
+  obtain ⟨s,R,f,g,u,hR,hG,hLeft,hRight,hOutside,_,hRest⟩ :=
+    exists_separated_chart_near x y a dx dy hx hy hdx hdy hp hq hn ht zero_lt_one
+  exact ⟨s,R,f,g,u,hR,hG,hLeft,hRight,hOutside,hRest⟩
+
 
 end SmoothChartPerturbation
 
 #print axioms SmoothChartPerturbation.exists_separated_chart
+#print axioms SmoothChartPerturbation.exists_separated_chart_near
