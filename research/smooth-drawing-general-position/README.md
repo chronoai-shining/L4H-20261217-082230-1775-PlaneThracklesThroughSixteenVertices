@@ -248,3 +248,12 @@ for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDir
 done
 lean -t0 "$src/FrozenGeneralPosition.lean"
 ```
+
+
+## Signed crossings against a graph
+
+`StraightCrossing.signed_crossing_sum` gives the sum of transverse crossing signs from the sides of the two endpoints. The hypotheses provide finitely many successive intervals, each with one transverse zero of the height function. The crossing direction fixes the signs on both ends of each interval by the intermediate value theorem. Summing the differences gives the endpoint formula.
+
+`StraightCrossing.graph_height_derivative` identifies the derivative of height relative to a graph with the determinant of the graph tangent followed by the crossing path's velocity. These results apply in a graph chart. The global separation and compatibility arguments for Filković's disk conditions remain open. [Source on crossing conditions](https://arxiv.org/html/2612.01414v1#S2)
+
+With the same Lean 4.35.0 and Mathlib environment used for this directory, run `lean --trust=0 -DwarningAsError=true StraightCrossing.lean`. The four audited declarations have only the three standard Lean axioms.
