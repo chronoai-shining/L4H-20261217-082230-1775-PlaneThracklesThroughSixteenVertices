@@ -257,3 +257,5 @@ lean -t0 "$src/FrozenGeneralPosition.lean"
 `StraightCrossing.graph_height_derivative` identifies the derivative of height relative to a graph with the determinant of the graph tangent followed by the crossing path's velocity. These results apply in a graph chart. The global separation and compatibility arguments for Filković's disk conditions remain open. [Source on crossing conditions](https://arxiv.org/html/2612.01414v1#S2)
 
 With the same Lean 4.35.0 and Mathlib environment used for this directory, run `lean --trust=0 -DwarningAsError=true StraightCrossing.lean`. The four audited declarations have only the three standard Lean axioms.
+
+`StraightCrossing.signed_crossings_of_finset` takes the finite set of all transverse zeros in the interval. It orders the zeros, subdivides at the midpoints between consecutive zeros and computes the signed sum from the two endpoint sides. It also covers an empty set of zeros. Lean checks the result with the same replay command.
