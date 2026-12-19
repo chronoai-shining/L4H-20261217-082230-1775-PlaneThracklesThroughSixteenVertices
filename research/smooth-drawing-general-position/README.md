@@ -217,3 +217,34 @@ for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDir
 done
 lean -t0 "$src/ConcurrentCluster.lean"
 ```
+
+## The frozen drawing can be put in general position
+
+`FrozenGeneralPosition.exists_without_interior_triples` takes a drawing
+satisfying the frozen `drawing30` predicate and gives a drawing on the
+same vertices and edges with no interior triple crossings. The pairwise
+transverse intersection, regularity, endpoint and injectivity conditions
+of `drawing30` all hold for the new drawing.
+
+`ResolveFrozenCluster.resolve_at` selects all arcs through one
+non-vertex crossing point. It applies the cluster resolution with the
+other arc images and all vertices excluded from the perturbation
+neighborhood. Any triple crossing after this step already existed
+before it and occurs at a different point. The set of non-vertex triple
+crossings is finite because each such point is the unique crossing of
+some pair of edges. Induction on its cardinality completes the proof.
+
+The remaining reduction to the census must still establish the rotation
+data, the topological constraints on the signed crossing order, and
+coverage by the abstract cases.
+
+```sh
+build_dir=$(mktemp -d)
+export LEAN_PATH="$build_dir:$LEAN_PATH"
+src=research/smooth-drawing-general-position
+lean -t0 -R lean/targets/proposition -o "$build_dir/Target.olean" lean/targets/proposition/Target.lean || exit
+for module in NearbyGraphs PerturbationSize SmoothFamilySeparation GraphChartDirection SmoothGraphExtension SmoothChartPerturbation SmoothArcPatch LocalPatchInterval PatchedPairCrossing LocalArcIsolation PatchedTangents ArcPatchConstruction CommonPatchIntervals PatchedFamilyCrossings FiniteArcIsolation ConcurrentCluster SmoothCrossingData FrozenClusterData ResolveFrozenCluster; do
+  lean -t0 -R "$src" -o "$build_dir/$module.olean" "$src/$module.lean" || exit
+done
+lean -t0 "$src/FrozenGeneralPosition.lean"
+```
