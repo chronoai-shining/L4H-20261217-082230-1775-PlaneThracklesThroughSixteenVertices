@@ -276,3 +276,16 @@ lean --trust=0 -DwarningAsError=true ShortChords.lean
 `AnchoredRotation.precedes_iff_relativeAngle_lt` expresses the counterclockwise order from a chosen anchor using three determinant signs. It uses the two half-planes determined by the anchor and compares the pair's determinant within a half-plane. `AnchoredRotation.uniform_chord_comparisons` proves that a common positive parameter bound preserves every comparison from every incident anchor when tangent vectors are replaced by short chords.
 
 With the same environment, compile `ShortChords.lean` to `$build_dir/ShortChords.olean` and then run `lean --trust=0 -DwarningAsError=true AnchoredRotation.lean`.
+
+## Rotation on a small circle around a vertex
+
+`IndependentChords.uniform_independent_chord_signs` lets the two arcs use different positive parameters. `LocalCircle.squaredRadius_strictMono_near_zero` uses the limit of the normalized chord and the continuity of the velocity to prove strict radial increase near a regular endpoint. Compactness and injectivity exclude further hits farther along the same arc.
+
+`LocalCircle.circle_hits_preserve_rotation` chooses one positive bound on the squared radius for the entire family at a vertex. Every incident arc crosses each circle below that bound exactly once, and the circle intersections have the outgoing tangent order. The proof uses the independently varying parameters because the edges need not reach the same circle at the same time. `LocalCircle.localArc_center` identifies the center of these circles with the vertex.
+
+Build the modules through `AnchoredRotation.olean` in the same isolated build directory, then run the following commands.
+
+```sh
+lean --trust=0 -DwarningAsError=true -o "$build_dir/IndependentChords.olean" IndependentChords.lean
+lean --trust=0 -DwarningAsError=true LocalCircle.lean
+```
