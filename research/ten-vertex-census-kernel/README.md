@@ -120,3 +120,23 @@ lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true \
   -o TenVertexThirteen.olean TenVertexThirteen.lean
 lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexFourteen.lean
 ```
+
+## Second rotation of the triangle and six-cycle dumbbell
+
+`Thrackle.ten_vertex_case_9` excludes `dumbbell_3_6_2_rot1` from crossing order, cut parity and triangle constraints. `Thrackle.ten_vertex_entry_9` identifies the graph and rotation in Filković’s census. The combined theorem `Thrackle.ten_vertex_fifteen_entries` covers 15 of the 28 ten-vertex entries. [Pinned census](https://github.com/trivial-si/ctc/blob/80fed7267f0df626ac98b610164c63117e195310/lean/formula/ThrackleFormula/Graphs.lean)
+
+The archive `case9-source.tar.xz` contains 1,270 Lean files. Its SHA-256 is `d27495e39a3e558a4b23346a8c23b7a7a0e3272a40fb244450c083ccd2c79077`. Keep the earlier case modules and their dependencies on `LEAN_PATH`.
+
+```sh
+mkdir -p case9
+tar -xJf case9-source.tar.xz -C case9
+(cd case9 && shasum -a 256 -c ../case9-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case9:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case9/$name"
+  module=${source%.lean}
+  lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o "$module.olean" "$source" || exit
+done < case9-source.files
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true -o TenVertexFourteen.olean TenVertexFourteen.lean
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 -DwarningAsError=true TenVertexFifteen.lean
+```
