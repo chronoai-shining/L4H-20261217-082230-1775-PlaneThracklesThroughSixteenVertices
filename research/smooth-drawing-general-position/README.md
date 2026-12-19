@@ -21,3 +21,13 @@ Replay after compiling `Target.lean` as above.
 ```sh
 LEAN_PATH="$build_dir:$LEAN_PATH" lean -t0 research/smooth-drawing-general-position/SmoothCrossingData.lean
 ```
+
+## Local smooth separation for straight lines
+
+For a line of slope a, add δa² times a smooth cutoff that is one on an inner interval and zero outside an outer interval. Two distinct slopes a and b cross exactly at x = −δ(a+b), y = −δab whenever |δ(a+b)| lies inside the inner interval. The slopes at the crossing stay a and b. For δ ≠ 0, distinct slope pairs along one line have distinct crossing times. The construction agrees with the original lines outside the cutoff.
+
+`SeparatedLines.smooth_separation_no_triple` verifies these properties for the line model. For general smooth curves, the remaining local step is to connect this construction to each original arc and control other intersections.
+
+```sh
+lean -t0 research/smooth-drawing-general-position/SeparatedLines.lean
+```
