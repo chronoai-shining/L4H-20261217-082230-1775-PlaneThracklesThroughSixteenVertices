@@ -259,3 +259,16 @@ lean -t0 "$src/FrozenGeneralPosition.lean"
 With the same Lean 4.35.0 and Mathlib environment used for this directory, run `lean --trust=0 -DwarningAsError=true StraightCrossing.lean`. The four audited declarations have only the three standard Lean axioms.
 
 `StraightCrossing.signed_crossings_of_finset` takes the finite set of all transverse zeros in the interval. It orders the zeros, subdivides at the midpoints between consecutive zeros and computes the signed sum from the two endpoint sides. It also covers an empty set of zeros. Lean checks the result with the same replay command.
+
+## Outgoing tangents and short chords at a vertex
+
+`OutgoingTangents.exists_angle_order` lists exactly the incident edges in strictly increasing order of their outgoing tangent arguments. The tangent at a head is reversed so that it points away from the vertex. The target's transversality condition gives a nonzero determinant for every pair of distinct outgoing tangents.
+
+`ShortChords.uniform_short_chord_signs` gives one positive parameter bound for the vertex. For any positive parameter below this bound, all pairs of incident short chords have the same determinant signs as their outgoing tangents. The proof takes limits of the chords divided by the parameter and uses finiteness to choose a common bound. These results supply local data for the rotation system. Compatibility with the disk conditions and coverage by the census remain open.
+
+Build `Target.olean` and `SmoothCrossingData.olean` as above, using an isolated build directory on `LEAN_PATH`. From this directory run the following commands with Lean 4.35.0 and the same Mathlib revision.
+
+```sh
+lean --trust=0 -DwarningAsError=true -o "$build_dir/OutgoingTangents.olean" OutgoingTangents.lean
+lean --trust=0 -DwarningAsError=true ShortChords.lean
+```
