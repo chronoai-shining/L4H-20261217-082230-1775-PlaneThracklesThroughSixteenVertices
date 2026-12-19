@@ -289,3 +289,7 @@ Build the modules through `AnchoredRotation.olean` in the same isolated build di
 lean --trust=0 -DwarningAsError=true -o "$build_dir/IndependentChords.olean" IndependentChords.lean
 lean --trust=0 -DwarningAsError=true LocalCircle.lean
 ```
+
+`IsolatedVertexDisks.isolated_circles_preserve_rotation` combines the circle theorem with compact isolation. For any positive parameter cutoff, every sufficiently small closed Euclidean disk contains no other vertex and meets the drawing only in incident arcs below that cutoff. Every incident arc meets the boundary circle exactly once, and the cyclic comparisons on the boundary agree with the outgoing tangents.
+
+Compile `LocalCircle.lean` and `FiniteArcIsolation.lean` into the same isolated build directory, then run `lean --trust=0 -DwarningAsError=true IsolatedVertexDisks.lean`.
