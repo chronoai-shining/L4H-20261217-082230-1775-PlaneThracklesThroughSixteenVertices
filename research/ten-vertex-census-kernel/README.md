@@ -236,3 +236,24 @@ while IFS= read -r name; do
 done < case19-source.files
 lean -t0 -o TenVertexTwenty.olean TenVertexTwenty.lean
 ```
+
+
+## Twenty-one ten-vertex entries
+
+`Thrackle.ten_vertex_case_20` excludes Filković’s census entry `theta_2_3_6_rot0`, the first rotation of the theta graph with paths of two, three and six edges. The theorem `Thrackle.ten_vertex_entry_20` verifies the corresponding census index. The combined theorem `Thrackle.ten_vertex_twenty_one_entries` excludes every entry with index below 21.
+
+The proof checks the 4,228 source clauses against the abstract pattern and triangle-colouring predicates. Each of the 11,929 certificate additions is then proved by propagating the clauses on which it depends. Lean 4.35.0 checked both the case and the combined theorem at trust level zero. The combined theorem uses only `propext`, `Classical.choice` and `Quot.sound`. [Filković’s fixed edition](https://arxiv.org/html/2612.01414v1)
+
+The archive `case20-source.tar.xz` contains 272 ordered Lean source files. Its SHA-256 is `70a2bf20b2c77ea33afc4f7dcc410065e85bc7242631cf8888e05d14c86a935e`. Compile the preceding sections and keep their modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case20
+tar -xJf case20-source.tar.xz -C case20
+(cd case20 && shasum -a 256 -c ../case20-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case20:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case20/$name"
+  lean --trust=0 -o "${source%.lean}.olean" "$source" || exit
+done < case20-source.files
+lean --trust=0 -DwarningAsError=true -o TenVertexTwentyOne.olean TenVertexTwentyOne.lean
+```
