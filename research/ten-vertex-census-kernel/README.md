@@ -257,3 +257,22 @@ while IFS= read -r name; do
 done < case20-source.files
 lean --trust=0 -DwarningAsError=true -o TenVertexTwentyOne.olean TenVertexTwentyOne.lean
 ```
+
+
+## Twenty-two ten-vertex entries
+
+`Thrackle.ten_vertex_case_21` excludes `theta_2_3_6_rot1`, the second rotation of the theta graph with paths of two, three and six edges. `Thrackle.ten_vertex_entry_21` identifies the census row. The combined theorem `Thrackle.ten_vertex_twenty_two_entries` covers indices below 22.
+
+The replay checks 4,980 starting clauses and 20,009 proof additions. The starting clauses come from the crossing order, parity and triangle-colouring conditions. The archive `case21-source.tar.xz` contains 419 ordered Lean sources and has SHA-256 `97dfa14a33de2b70cfdfab5201756be73b6685162984d980f1b906ec107d3f66`. Keep the previously compiled modules on `LEAN_PATH`.
+
+```sh
+mkdir -p case21
+tar -xJf case21-source.tar.xz -C case21
+(cd case21 && shasum -a 256 -c ../case21-source.sha256) || exit
+export LEAN_PATH="$PWD:$PWD/case21:$LEAN_PATH"
+while IFS= read -r name; do
+  source="case21/$name"
+  lean --trust=0 -DwarningAsError=true -o "${source%.lean}.olean" "$source" || exit
+done < case21-source.files
+lean --trust=0 -DwarningAsError=true -o TenVertexTwentyTwo.olean TenVertexTwentyTwo.lean
+```
